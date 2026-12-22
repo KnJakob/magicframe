@@ -1,7 +1,9 @@
-"""Panel access. Only EpdDisplay needs the hardware; it imports the driver lazily."""
+"""Panel access. Only EpdDisplay needs the hardware, and only in a child process."""
 
 import fcntl
 import logging
+import subprocess
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Protocol
@@ -28,18 +30,28 @@ def pack(img: Image.Image) -> bytes:
 
 
 class EpdDisplay:
-    def show(self, img: Image.Image) -> None:
-        # Imported here: epdconfig touches GPIO at import time.
-        from frame.vendor.waveshare import epd7in3e
+    """Draws in a child process.
 
+    Waveshare's epdconfig claims the GPIO lines when it is imported and only a process
+    exit releases them. If the long-running web server imported it, every later draw
+    from the timer process would fail with "GPIO busy".
+    """
+
+    def show(self, img: Image.Image) -> None:
         buf = pack(img)  # our own packing: getbuffer() would quantize again
-        epd = epd7in3e.EPD()
-        if epd.init() != 0:
-            raise RuntimeError("e-paper init failed")
-        try:
-            epd.display(buf)
-        finally:
-            epd.sleep()  # never leave the panel powered: high voltage damages it
+        subprocess.run([sys.executable, "-m", "frame.display"], input=buf, check=True, timeout=120)
+
+
+def _draw_packed(buf: bytes) -> None:
+    from frame.vendor.waveshare import epd7in3e
+
+    epd = epd7in3e.EPD()
+    if epd.init() != 0:
+        raise RuntimeError("e-paper init failed")
+    try:
+        epd.display(buf)
+    finally:
+        epd.sleep()  # never leave the panel powered: high voltage damages it
 
 
 class FakeDisplay:
@@ -70,3 +82,7 @@ def panel_lock(cfg: Config, blocking: bool = True) -> Iterator[bool]:
             yield True
         finally:
             fcntl.flock(f, fcntl.LOCK_UN)
+
+
+if __name__ == "__main__":
+    _draw_packed(sys.stdin.buffer.read())
