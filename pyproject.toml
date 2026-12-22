@@ -1,0 +1,44 @@
+[project]
+name = "frame"
+version = "0.1.0"
+description = "E-Ink-Fotorahmen: Weboberfläche zum Hochladen und automatischer Bildwechsel auf einem Waveshare 7.3\" Spectra-6-Display."
+readme = "README.md"
+authors = [
+    { name = "Jakob Kunze", email = "kunzejakob2@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.1.3",
+    "pillow>=13.0.0",
+    "qrcode>=8.3.1",
+    "waitress>=3.0.2",
+]
+
+[project.scripts]
+frame-web = "frame.cli:web"
+frame-show = "frame.cli:show"
+frame-cli = "frame.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["frame/vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
