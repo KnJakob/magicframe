@@ -57,7 +57,7 @@ SPI0: DIN = MOSI (GPIO10), CLK = SCLK (GPIO11), CS = CE0 (GPIO8). Plus DC = GPIO
 - **Python 3**, a small web app (Flask or FastAPI) and a display job. No heavy dependencies, no Docker (the Zero has 512 MB RAM).
 - Display driver: Waveshare's `waveshare_epd` (`epd7in3e.py`) from `waveshare/e-Paper`, or a lean custom driver using `spidev` and `gpiozero`/`lgpio`. Call `epd.sleep()` after every draw.
 - Flow: a **systemd timer** (e.g. every full hour) starts `show_next`. The script checks interval and quiet hours itself. The web app runs as its own systemd service. A lock (`flock`) prevents the timer and "show now" from drawing at the same time.
-- Data under `/var/lib/rahmen/` (or `~/rahmen/data`): `originals/`, `display/` (finished 800×480 images), `previews/` and `state.json` (shuffle bag, last shown, settings).
+- Data under `/var/lib/frame/` (or `~/frame/data`): `originals/`, `display/` (finished 800×480 images), `previews/` and `state.json` (shuffle bag, last shown, settings).
 - mDNS via avahi so that `rahmen.local` works.
 
 Possible repo structure:

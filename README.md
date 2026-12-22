@@ -1,5 +1,5 @@
 # Frame
 
-Software für einen E-Ink-Fotorahmen (Raspberry Pi Zero 2 W + Waveshare 7.3" e-Paper HAT (E), 6 Farben). Fotos werden über eine kleine Weboberfläche im lokalen WLAN hochgeladen, beim Upload für das Display gedithert, und ein systemd-Timer wechselt das Bild tagsüber in festen Abständen – ohne Cloud, ohne Konten.
+Software for an e-ink photo frame (Raspberry Pi Zero 2 W + Waveshare 7.3" e-Paper HAT (E), 6 colors). Photos are uploaded through a small web interface on the local Wi-Fi, dithered for the display at upload time, and a systemd timer changes the picture at fixed intervals during the day – no cloud, no accounts.
 
-Hintergrund und Anforderungen: siehe [PROJECT.md](PROJECT.md). Stack und Arbeitsplan: siehe [AGENT_BRIEF.md](AGENT_BRIEF.md).
+Background and requirements: see [PROJECT.md](PROJECT.md).
