@@ -1,7 +1,7 @@
 [project]
 name = "frame"
 version = "0.1.0"
-description = "E-Ink-Fotorahmen: Weboberfläche zum Hochladen und automatischer Bildwechsel auf einem Waveshare 7.3\" Spectra-6-Display."
+description = "E-ink photo frame: web upload and automatic picture changes on a Waveshare 7.3\" Spectra 6 display."
 readme = "README.md"
 authors = [
     { name = "Jakob Kunze", email = "kunzejakob2@gmail.com" }
