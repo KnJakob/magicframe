@@ -1,0 +1,11 @@
+[Unit]
+Description=Fotorahmen: check every quarter hour whether a new picture is due
+
+[Timer]
+# frame-show decides itself whether a refresh is due (interval, quiet hours, 180 s gap).
+OnBootSec=1min
+OnCalendar=*:0/15
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

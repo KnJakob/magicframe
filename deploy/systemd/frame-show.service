@@ -1,0 +1,17 @@
+[Unit]
+Description=Fotorahmen: show the next picture if one is due
+
+[Service]
+Type=oneshot
+User=frame
+Group=frame
+Environment=FRAME_DATA=/var/lib/frame
+WorkingDirectory=/var/lib/frame
+ExecStart=/opt/frame/.venv/bin/frame-show
+TimeoutStartSec=5min
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/frame
