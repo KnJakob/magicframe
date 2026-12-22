@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="wall">
+  <h2 class="label">Gerade an der Wand</h2>
+  {% if current and current.status == 'ready' %}
+  <a class="print" href="{{ url_for('main.image', image_id=current.id) }}">
+    <img src="{{ media_url('previews', current.id) }}" alt="{{ current.filename }}" width="800" height="480">
+  </a>
+  {% else %}
+  <div class="print empty">
+    <p>{% if images %}Der Rahmen zeigt gleich das erste Foto.{% else %}Noch keine Fotos. Der Rahmen zeigt die Adresse zum Hochladen.{% endif %}</p>
+  </div>
+  {% endif %}
+  {% if status %}<p class="status">{{ status }}</p>{% endif %}
+</section>
+
+<a class="primary big" href="{{ url_for('main.upload_page') }}">Fotos hinzufügen</a>
+
+{% if images %}
+<section>
+  <h2 class="label">Alle Fotos <span class="muted">({{ images|length }})</span></h2>
+  <ul class="sheet" {% if images|selectattr('status', 'equalto', 'processing')|list %}data-poll{% endif %}>
+    {% for img in images %}
+    <li class="frame-{{ img.status }}">
+      <a href="{{ url_for('main.image', image_id=img.id) }}">
+        {% if img.status == 'ready' %}
+        <img src="{{ media_url('thumbs', img.id) }}" alt="{{ img.filename }}" loading="lazy" width="400" height="240">
+        {% elif img.status == 'processing' %}
+        <span class="placeholder"><span class="spinner" aria-hidden="true"></span>Wird vorbereitet …</span>
+        {% else %}
+        <span class="placeholder">Konnte nicht verarbeitet werden</span>
+        {% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

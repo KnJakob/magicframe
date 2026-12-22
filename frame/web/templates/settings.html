@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Einstellungen – Fotorahmen{% endblock %}
+{% block content %}
+<h1>Einstellungen</h1>
+
+<section class="card">
+  <h2 class="label">Bildwechsel</h2>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="interval">Neues Foto alle</label>
+    <select id="interval" name="interval_minutes">
+      {% for m in intervals %}
+      <option value="{{ m }}" {% if values.interval_minutes|int == m %}selected{% endif %}>{{ fmt_interval(m) }}</option>
+      {% endfor %}
+    </select>
+    <p class="muted">In der Ruhezeit bleibt das Foto stehen, das Display flackert nicht.</p>
+    <div class="row">
+      <div><label for="qs">Ruhezeit von</label><input id="qs" name="quiet_start" type="time" value="{{ values.quiet_start }}" required></div>
+      <div><label for="qe">bis</label><input id="qe" name="quiet_end" type="time" value="{{ values.quiet_end }}" required></div>
+    </div>
+    <button class="primary" type="submit">Speichern</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2 class="label">Passwort ändern</h2>
+  <form method="post" action="{{ url_for('main.change_password') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="cur">Aktuelles Passwort</label>
+    <input id="cur" name="current_password" type="password" autocomplete="current-password" required>
+    <label for="new">Neues Passwort</label>
+    <input id="new" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="rep">Neues Passwort wiederholen</label>
+    <input id="rep" name="new_password_repeat" type="password" autocomplete="new-password" minlength="8" required>
+    <button type="submit">Passwort ändern</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2 class="label">Status</h2>
+  <dl class="status-list">
+    {% for key, value in status.items() %}
+    <dt>{{ key }}</dt><dd>{{ value }}</dd>
+    {% endfor %}
+  </dl>
+</section>
+
+<form method="post" action="{{ url_for('auth.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="link">Abmelden</button>
+</form>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Hochladen – Fotorahmen{% endblock %}
+{% block content %}
+<h1>Fotos hinzufügen</h1>
+<form id="upload" method="post" enctype="multipart/form-data" data-max-mb="{{ max_mb }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="drop" for="files">
+    <strong>Fotos auswählen</strong>
+    <span class="muted">oder hierher ziehen · JPEG oder PNG, bis {{ max_mb }} MB pro Foto</span>
+    <input id="files" name="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+  </label>
+  <noscript><button class="primary" type="submit">Hochladen</button></noscript>
+</form>
+<ul id="queue" class="queue"></ul>
+<p><a href="{{ url_for('main.gallery') }}">Zurück zur Galerie</a></p>
+{% endblock %}

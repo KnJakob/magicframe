@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Anmelden – Fotorahmen{% endblock %}
+{% block content %}
+<section class="login">
+  <h1>Fotorahmen</h1>
+  {% if no_password %}
+  <p class="muted">Es ist noch kein Passwort gesetzt. Auf dem Gerät ausführen:<br><code>frame-cli set-password</code></p>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="password">Passwort</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" autofocus required>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <button class="primary" type="submit">Anmelden</button>
+  </form>
+</section>
+{% endblock %}

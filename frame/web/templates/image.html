@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ img.filename }} – Fotorahmen{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.gallery') }}">← Galerie</a></p>
+
+{% if img.status == 'processing' %}
+<div class="print empty" data-poll><p><span class="spinner" aria-hidden="true"></span> Wird vorbereitet …</p></div>
+{% elif img.status == 'failed' %}
+<div class="print empty"><p>Dieses Foto konnte nicht verarbeitet werden.</p></div>
+{% else %}
+<div class="toggle" role="group" aria-label="Ansicht">
+  <button type="button" data-view="eink" aria-pressed="true">So auf E-Ink</button>
+  <button type="button" data-view="original" aria-pressed="false">Original</button>
+</div>
+<div class="print">
+  <img data-pane="eink" src="{{ media_url('previews', img.id) }}" alt="Vorschau auf dem E-Ink-Display" width="800" height="480">
+  <img data-pane="original" src="{{ media_url('originals', img.id) }}" alt="{{ img.filename }}" hidden>
+</div>
+{% endif %}
+
+<h1 class="filename">{{ img.filename }}</h1>
+
+{% if img.status != 'failed' %}
+<section class="controls">
+  {% set portrait = img.orientation == 'portrait' %}
+  {% set mode = img.fit_mode if img.fit_mode != 'auto' else ('mat' if portrait else 'fill') %}
+  {% if portrait %}
+  <h2 class="label">Hochformat</h2>
+  <div class="segmented">
+    {% for value, text in [('mat', 'Mit Rand'), ('fill', 'Füllen')] %}
+    <form method="post" action="{{ url_for('main.crop', image_id=img.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button name="fit_mode" value="{{ value }}" {% if mode == value %}aria-pressed="true"{% endif %}>{{ text }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if mode == 'fill' %}
+  <h2 class="label">Ausschnitt</h2>
+  <div class="segmented">
+    {% for value, text in [(0.0, 'Oben'), (0.5, 'Mitte'), (1.0, 'Unten')] %}
+    <form method="post" action="{{ url_for('main.crop', image_id=img.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button name="crop_y" value="{{ value }}" {% if img.crop_y == value %}aria-pressed="true"{% endif %}>{{ text }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="actions">
+  {% if img.status == 'ready' %}
+  <form method="post" action="{{ url_for('main.show', image_id=img.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="primary big" type="submit">Jetzt anzeigen</button>
+  </form>
+  {% endif %}
+  <details class="danger">
+    <summary>Löschen</summary>
+    <p>Das Foto wird endgültig vom Rahmen gelöscht.</p>
+    <form method="post" action="{{ url_for('main.delete', image_id=img.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="destructive" type="submit">Ja, löschen</button>
+    </form>
+  </details>
+</section>
+{% endblock %}
