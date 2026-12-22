@@ -39,7 +39,8 @@ if [[ "${SKIP_APT:-0}" != 1 ]]; then
   apt-get update -q
   # Pillow's aarch64 wheels bundle their own libraries; nothing extra needed.
   DEBIAN_FRONTEND=noninteractive apt-get install -y -q \
-    git curl ca-certificates python3 python3-spidev python3-lgpio python3-gpiozero avahi-daemon
+    git curl ca-certificates python3 python3-spidev python3-lgpio python3-gpiozero avahi-daemon \
+    comitup
 fi
 
 # --- 3. SPI ------------------------------------------------------------------
@@ -114,10 +115,17 @@ install -m 644 "$APP_DIR"/deploy/systemd/frame-web.service \
   "$APP_DIR"/deploy/systemd/frame-show.service \
   "$APP_DIR"/deploy/systemd/frame-show.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --quiet frame-web.service frame-show.timer
-systemctl restart frame-web.service
+# comitup starts frame-web when the Pi is on Wi-Fi and stops it while the hotspot is up.
+# So frame-web must not start on its own.
+systemctl disable --quiet frame-web.service
+systemctl enable --quiet frame-show.timer
 systemctl restart frame-show.timer
-echo "frame-web: $(systemctl is-active frame-web.service), frame-show.timer: $(systemctl is-active frame-show.timer)"
+if ! cmp -s "$APP_DIR/deploy/comitup.conf" /etc/comitup.conf; then
+  install -m 644 "$APP_DIR/deploy/comitup.conf" /etc/comitup.conf
+  systemctl restart comitup
+fi
+systemctl try-restart frame-web.service  # load new code; does nothing if comitup stopped it
+echo "comitup: $(systemctl is-active comitup), frame-web: $(systemctl is-active frame-web.service), frame-show.timer: $(systemctl is-active frame-show.timer)"
 
 # --- 10. less SD card wear ---------------------------------------------------
 step "Schone die SD-Karte"
