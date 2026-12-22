@@ -43,7 +43,7 @@ SPI0: DIN = MOSI (GPIO10), CLK = SCLK (GPIO11), CS = CE0 (GPIO8). Plus DC = GPIO
    - settings: interval and quiet hours
    - protection: a simple password or token, not an open network tool
 4. **Robust:** starts on its own after a power cut and shows a picture again. The file system must survive power cuts (write little, possibly overlayfs or logs in RAM). No data may be lost.
-5. **Without pictures** the display shows a start screen with the upload address (e.g. `http://rahmen.local`) and ideally a QR code.
+5. **Without pictures** the display shows a start screen with the upload address (e.g. `http://<hostname>.local`) and ideally a QR code.
 
 ## Image processing
 
@@ -58,7 +58,7 @@ SPI0: DIN = MOSI (GPIO10), CLK = SCLK (GPIO11), CS = CE0 (GPIO8). Plus DC = GPIO
 - Display driver: Waveshare's `waveshare_epd` (`epd7in3e.py`) from `waveshare/e-Paper`, or a lean custom driver using `spidev` and `gpiozero`/`lgpio`. Call `epd.sleep()` after every draw.
 - Flow: a **systemd timer** (e.g. every full hour) starts `show_next`. The script checks interval and quiet hours itself. The web app runs as its own systemd service. A lock (`flock`) prevents the timer and "show now" from drawing at the same time.
 - Data under `/var/lib/frame/` (or `~/frame/data`): `originals/`, `display/` (finished 800×480 images), `previews/` and `state.json` (shuffle bag, last shown, settings).
-- mDNS via avahi so that `rahmen.local` works.
+- mDNS via avahi so that `<hostname>.local` works (the hostname is set when flashing the SD card).
 
 Possible repo structure:
 ```
