@@ -1,0 +1,21 @@
+[Unit]
+Description=Fotorahmen 433 MHz remote control
+
+[Service]
+User=frame
+Group=frame
+Environment=FRAME_DATA=/var/lib/frame
+# lgpio writes small notification files into the working directory
+WorkingDirectory=/var/lib/frame
+ExecStart=/opt/frame/.venv/bin/frame-remote
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/frame
+
+[Install]
+WantedBy=multi-user.target

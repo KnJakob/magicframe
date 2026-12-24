@@ -22,6 +22,7 @@ class Config:
     fake_display: bool = False
     port: int = 8080
     max_upload_mb: int = 40
+    remote_code: int = 133857  # the 433 MHz code of the remote button
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -30,6 +31,7 @@ class Config:
             fake_display=os.environ.get("FRAME_FAKE_DISPLAY") == "1",
             port=int(os.environ.get("FRAME_PORT", "8080")),
             max_upload_mb=int(os.environ.get("FRAME_MAX_UPLOAD_MB", "40")),
+            remote_code=int(os.environ.get("FRAME_REMOTE_CODE", "133857")),
         )
 
     @property

@@ -57,6 +57,22 @@ sudo nmcli con delete <name of the Wi-Fi connection>
 sudo systemctl restart comitup
 ```
 
+## Remote control
+
+`frame-remote.service` reads a 433 MHz remote on GPIO27. Wiring: [hardware/pi-zero-433.md](../hardware/pi-zero-433.md). The code of the button is `133857`. Set `FRAME_REMOTE_CODE` to use another code.
+
+- **One click:** show the next picture.
+- **Double click:** turn the panel off (blank white). A double click while it is off turns it on again and shows the next picture. A single click while it is off does nothing.
+- The panel must not refresh more often than every 180 s. A click inside that time is ignored, not queued. Presses while the panel draws are ignored too.
+- While the panel is off, the timer does not draw. It turns the panel on again when the quiet hours end, the next morning at 08:00 with the default settings. The web interface "show now" turns it on at any time.
+
+Run it by hand to see the codes and actions in the log:
+
+```sh
+sudo systemctl stop frame-remote
+sudo -u frame sh -c 'cd /var/lib/frame && FRAME_DATA=/var/lib/frame /opt/frame/.venv/bin/frame-remote'
+```
+
 ## Useful commands
 
 ```sh

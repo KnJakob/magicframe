@@ -1,4 +1,4 @@
-"""Console entry points: frame-web, frame-show (timer), frame-cli (admin)."""
+"""Console entry points: frame-web, frame-show (timer), frame-remote, frame-cli (admin)."""
 
 import argparse
 import getpass
@@ -27,6 +27,13 @@ def web() -> None:
 def show() -> None:
     _setup_logging()
     logging.info(refresh.tick(Config.from_env()))
+
+
+def remote() -> None:
+    from frame import remote as remote_control
+
+    _setup_logging()
+    remote_control.run(Config.from_env())
 
 
 def _set_password(cfg: Config, _args) -> None:

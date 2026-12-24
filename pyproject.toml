@@ -17,6 +17,7 @@ dependencies = [
 [project.scripts]
 frame-web = "frame.cli:web"
 frame-show = "frame.cli:show"
+frame-remote = "frame.cli:remote"
 frame-cli = "frame.cli:main"
 
 [build-system]
