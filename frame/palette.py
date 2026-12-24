@@ -19,14 +19,15 @@ DRIVER: list[RGB] = [
 ]
 
 # What the panel actually shows, same order as MEASURED_TO_DRIVER below.
-# Approximate values from photos of Spectra 6 panels: tune them against the real panel.
+# Measured on 2026-12-23 from a phone photo of this panel (python -m frame.calibrate).
+# The photo was taken indoors, so the absolute brightness is only approximate.
 MEASURED: list[RGB] = [
-    (25, 30, 33),  # black
-    (232, 232, 224),  # white
-    (239, 222, 68),  # yellow
-    (178, 19, 24),  # red
-    (33, 87, 186),  # blue
-    (18, 95, 32),  # green
+    (35, 23, 25),  # black
+    (181, 182, 176),  # white
+    (211, 179, 2),  # yellow
+    (119, 9, 6),  # red
+    (7, 61, 126),  # blue
+    (55, 88, 64),  # green
 ]
 
 # Index in MEASURED -> index in DRIVER.
