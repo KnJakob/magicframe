@@ -58,6 +58,13 @@ def enhance(img: Image.Image) -> Image.Image:
     return ImageEnhance.Color(img).enhance(SATURATION)
 
 
+def blank() -> Image.Image:
+    """All white, as the panel gets it: a P image in the DRIVER palette."""
+    img = Image.new("P", (WIDTH, HEIGHT), 1)  # DRIVER index 1 is white
+    img.putpalette(palette.flat(palette.DRIVER))
+    return img
+
+
 def dither(img: Image.Image, dither: bool = True) -> Image.Image:
     """Quantize against the MEASURED colors. Returns a P image with indices 0..5."""
     pal = Image.new("P", (1, 1))

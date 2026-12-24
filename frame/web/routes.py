@@ -95,6 +95,8 @@ def gallery():
         current = db.get_state(conn, "current_image")
         has_ready = any(r["status"] == "ready" for r in images)
         status = _wall_status(conn, datetime.now()) if has_ready else None
+        if current == refresh.OFF:
+            status = "Aus. Das Bild kommt nach der Ruhezeit zurück, oder per Doppelklick."
     current_row = next((r for r in images if r["id"] == current), None)
     return render_template("gallery.html", images=images, current=current_row, status=status)
 

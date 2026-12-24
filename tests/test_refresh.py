@@ -77,3 +77,26 @@ def test_show_pending_draws_requested_image(cfg):
     assert state(cfg, "pending_image") is None
     with db.connect(cfg) as conn:
         assert db.get_image(conn, b)["show_count"] == 1
+
+
+def test_remote_off_and_on(cfg, monkeypatch):
+    a = add_image(cfg)
+    now = [DAY.timestamp()]
+    monkeypatch.setattr(refresh.time, "time", lambda: now[0])
+    assert refresh.change(cfg, off=True) == f"showed {refresh.OFF}"
+    assert state(cfg, "current_image") == refresh.OFF
+    assert refresh.change(cfg) == "too soon"  # the 180 s gap holds for the remote
+    assert refresh.tick(cfg, DAY + timedelta(hours=18)) == "nothing to do"  # still off
+    now[0] += MIN_REFRESH_GAP_S + 1
+    assert refresh.change(cfg) == f"showed {a}"
+    with db.connect(cfg) as conn:
+        assert db.get_image(conn, a)["show_count"] == 1
+
+
+def test_off_ends_when_the_next_quiet_hours_end(cfg, monkeypatch):
+    a = add_image(cfg)
+    monkeypatch.setattr(refresh.time, "time", lambda: DAY.timestamp())
+    refresh.change(cfg, off=True)
+    before = datetime(2026, 12, 23, 7, 45)
+    assert refresh.tick(cfg, before) == "nothing to do"
+    assert refresh.tick(cfg, datetime(2026, 12, 23, 8, 0)) == f"showed {a}"

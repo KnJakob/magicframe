@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from PIL import Image
 
-from frame import db, scheduler, store
+from frame import db, imaging, scheduler, store
 from frame.config import MIN_REFRESH_GAP_S, Config
 from frame.display import get_display, panel_lock
 from frame.welcome import welcome_display_image
@@ -16,6 +16,7 @@ from frame.welcome import welcome_display_image
 log = logging.getLogger(__name__)
 
 WELCOME = "__welcome__"
+OFF = "__off__"  # blank white panel, set by the remote; the timer leaves it alone
 MAX_AGE = timedelta(hours=24)  # Waveshare: refresh at least once every 24 hours
 
 
@@ -40,6 +41,8 @@ def _draw(cfg: Config, image_id: str, bag: list[str] | None = None) -> None:
     """Draw one image. Caller holds the panel lock."""
     if image_id == WELCOME:
         img = welcome_display_image(cfg)
+    elif image_id == OFF:
+        img = imaging.blank()
     else:
         with Image.open(store.path(cfg, "display", image_id)) as f:
             img = f.copy()
@@ -53,7 +56,7 @@ def _draw(cfg: Config, image_id: str, bag: list[str] | None = None) -> None:
             db.set_state(conn, "shuffle_bag", json.dumps(bag))
         if db.get_state(conn, "pending_image") == image_id:
             db.set_state(conn, "pending_image", None)
-        if image_id != WELCOME:
+        if image_id not in (WELCOME, OFF):
             conn.execute(
                 "UPDATE images SET last_shown_at = ?, show_count = show_count + 1 WHERE id = ?",
                 (now, image_id),
@@ -79,6 +82,11 @@ def _choose(conn, now: datetime) -> tuple[str | None, list[str] | None]:
     if pending in ready:
         return pending, None
 
+    if current == OFF:  # stays off until the quiet hours end after the day it was turned off
+        end = scheduler.parse_hhmm(db.get_setting(conn, "quiet_end"))
+        if last is None or now < scheduler.quiet_end_after(last, end):
+            return None, None
+
     if not ready:
         if current != WELCOME or (stale and not quiet):
             return WELCOME, None
@@ -90,6 +98,11 @@ def _choose(conn, now: datetime) -> tuple[str | None, list[str] | None]:
     if current in ready and not scheduler.is_due(now, last, interval):
         return None, None
 
+    return _pick(conn, ready, current)
+
+
+def _pick(conn, ready: list[str], current: str | None) -> tuple[str | None, list[str] | None]:
+    """The next image from the shuffle bag; new images go first. Returns (image_id, new bag)."""
     new_ids = [
         r[0]
         for r in conn.execute(
@@ -112,6 +125,20 @@ def tick(cfg: Config, now: datetime | None = None) -> str:
             return "nothing to do"
         _draw(cfg, image_id, bag)
         return f"showed {image_id}"
+
+
+def change(cfg: Config, off: bool = False) -> str:
+    """Remote entry: draw the next image now, or the blank screen. Never waits or queues."""
+    with panel_lock(cfg, blocking=False) as locked:
+        if not locked:
+            return "panel busy"
+        with db.connect(cfg) as conn:
+            if seconds_until_allowed(conn) > 0:
+                return "too soon"
+            current = db.get_state(conn, "current_image")
+            image_id, bag = (OFF, None) if off else _pick(conn, _ready_ids(conn), current)
+        _draw(cfg, image_id or WELCOME, bag)
+        return f"showed {image_id or WELCOME}"
 
 
 def show_pending(cfg: Config) -> str | None:
