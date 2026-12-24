@@ -16,8 +16,9 @@ uv run pytest && uv run ruff check
 
 1. Draw the test pattern on the frame. It shows the six colors in a 3 x 2 grid:
    ```sh
-   sudo -u frame FRAME_DATA=/var/lib/frame /opt/frame/.venv/bin/python -m frame.calibrate show
+   sudo -u frame sh -c 'cd /var/lib/frame && FRAME_DATA=/var/lib/frame /opt/frame/.venv/bin/python -m frame.calibrate show'
    ```
+   The `cd` must run as the user `frame`: only that user can enter `/var/lib/frame`. The GPIO library writes files into the working directory, and the user `frame` can write only there.
    The command waits for the minimum gap of 180 s between two refreshes. Then the timer shows the next photo.
 2. Photograph the panel in daylight, straight from the front, without flash. Lock the white balance if the phone allows it. Crop the photo to the screen.
 3. On your computer:
